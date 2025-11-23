@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkSocial - Director Upload</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="admin-panel" class="admin-panel hidden">
+        <div class="admin-header">
+            <h3>/// DIRECTOR_SYSTEM_V3</h3>
+            <button id="close-admin">[X]</button>
+        </div>
+
+        <div class="admin-scroll-content">
+            <div class="admin-section">
+                <h4>1. SISTEMA & COLORES</h4>
+                <label>Color de Acento:</label>
+                <input type="color" id="theme-color-picker" value="#ff6600">
+                <label>Nombre de la App:</label>
+                <input type="text" placeholder="/// DARK_SOCIAL..." oninput="liveUpdate('app-logo', this.value)">
+            </div>
+
+            <div class="admin-section">
+                <h4>2. PERFIL PROTAGONISTA</h4>
+                <label>Tu Usuario:</label>
+                <input type="text" placeholder="Usuario_01" oninput="liveUpdate('sidebar-username', this.value)">
+                <label>Tu Avatar (URL):</label>
+                <input type="text" placeholder="https://..." oninput="liveUpdateImage('sidebar-avatar', this.value)">
+            </div>
+
+            <div class="admin-section">
+                <h4>3. LANZAR MENSAJE STALKER</h4>
+                
+                <label>Nombre del Stalker:</label>
+                <input type="text" id="msg-sender" placeholder="Ej: DarkSoul99">
+                
+                <label>Avatar Stalker (URL Opcional):</label>
+                <input type="text" id="msg-avatar" placeholder="URL imagen...">
+                
+                <label style="color: #fff; border-top: 1px dashed #444; margin-top:10px; padding-top:5px;"> OPCIÓN A: SUBIR ARCHIVO (Prioridad)</label>
+                <input type="file" id="msg-file-upload" accept="image/*,video/*">
+                <p style="font-size:0.7rem; color:#aaa;">* Si subes un archivo, se ignorará el texto de abajo.</p>
+
+                <label style="color: #fff; margin-top:10px;"> OPCIÓN B: SOLO TEXTO O URL</label>
+                <select id="msg-type-select">
+                    <option value="text">Texto Normal</option>
+                    <option value="image">Imagen (URL)</option>
+                    <option value="video">Video (URL)</option>
+                </select>
+
+                <textarea id="msg-content" placeholder="Escribe mensaje o pega URL..."></textarea>
+                
+                <label>Retraso (segundos):</label>
+                <input type="number" id="msg-timer" value="2">
+                
+                <button id="schedule-msg-btn" class="action-btn">EJECUTAR ACCIÓN >></button>
+            </div>
+        </div>
+    </div>
+
+    <button id="open-admin-btn" class="open-admin-btn">PANEL DIRECTOR</button>
+
+    <div class="main-container">
+        
+        <header class="top-bar">
+            <div class="logo" id="app-logo">/// DARK_SOCIAL_V.2.0</div>
+            <nav>
+                <a href="#">[ INICIO ]</a>
+                <a href="#">[ PERFIL ]</a>
+                <a href="#">[ SALIR ]</a>
+            </nav>
+        </header>
+
+        <div class="content-grid">
+            
+            <aside class="sidebar">
+                <div class="module profile-card">
+                    <img src="https://placehold.co/100x100/333/FFF?text=YO" alt="Avatar" class="avatar" id="sidebar-avatar">
+                    <h3 id="sidebar-username">Usuario_01</h3>
+                    <p class="status">Estado: <span>Conectado</span></p>
+                    <div class="stats">
+                        <p>Amigos: 142</p>
+                        <p>Vistas: 3,205</p>
+                    </div>
+                </div>
+
+                <div class="module friends-list">
+                    <h4>/// AMIGOS ONLINE</h4>
+                    <div class="friends-grid">
+                        <div class="friend-item"><img src="https://placehold.co/50x50/111/fff?text=A"><span>Ana_K</span></div>
+                        <div class="friend-item"><img src="https://placehold.co/50x50/222/fff?text=B"><span>Bit_0</span></div>
+                        <div class="friend-item"><img src="https://placehold.co/50x50/333/fff?text=C"><span>Cyd_9</span></div>
+                        <div class="friend-item"><img src="https://placehold.co/50x50/444/fff?text=D"><span>Dave</span></div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main-feed">
+                <div class="video-player-container">
+                    <div class="video-header">REPRODUCIENDO: <span id="video-title">Video_File.mp4</span></div>
+                    <input type="file" id="upload-video" accept="video/*" style="display:none">
+                    <video id="main-video" controls poster="https://placehold.co/600x340/000/FFF?text=CLICK+PARA+SUBIR+VIDEO" onclick="document.getElementById('upload-video').click()">
+                        Tu navegador no soporta video.
+                    </video>
+                    <div class="video-controls-fake">[REC] 00:02:14 :: 4K_UHD</div>
+                </div>
+
+                <div class="comments-section">
+                    <h4>/// COMENTARIOS</h4>
+                    <div id="comments-list"></div>
+                    <div class="comment-form">
+                        <input type="text" id="comment-input" placeholder="Comentario público...">
+                        <button onclick="addComment()">ENVIAR</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer>COPYRIGHT © 2025 DARK_SOCIAL SYSTEM. ALL RIGHTS RESERVED.</footer>
+    </div>
+
+    <div class="chat-notification" id="chat-notification">
+        <span class="blink-dot">●</span> MENSAJE (<span id="notif-count">0</span>)
+    </div>
+
+    <div class="chat-box hidden" id="chat-box">
+        <div class="chat-header">
+            <div class="header-left">
+                <div class="header-avatar" id="header-avatar-container">?</div> 
+                <span id="chat-partner-name">...</span>
+            </div>
+            <button id="close-chat-btn" class="close-chat-btn">X</button>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages"></div>
+        
+        <div class="chat-input-area">
+            <input type="text" disabled placeholder="Solo lectura..." style="opacity: 0.5;">
+            <button class="send-btn-fake">Enviar</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
